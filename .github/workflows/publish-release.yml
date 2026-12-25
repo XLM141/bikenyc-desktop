@@ -1,0 +1,32 @@
+name: Publish Single-File Windows Release
+
+on:
+  push:
+    branches:
+      - release-v1
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble and verify BikeNYC-Portable-win-x64.exe
+        run: |
+          cat BikeNYC-Portable-win-x64.exe.00* > BikeNYC-Portable-win-x64.exe
+          echo "3700771c21a24ff8edd43e3df46ca9fc92e8222bb6902fb8fb45051ded3a7feb  BikeNYC-Portable-win-x64.exe" | sha256sum -c -
+      - name: Create or update Release v1.0.0
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view v1.0.0 >/dev/null 2>&1 || gh release create v1.0.0 \
+            --title "Bike NYC v1.0.0 — Windows x64 离线独立桌面版" \
+            --notes "内置全部 499 个 3D 城市离线资源与 WebGPU 引擎，下载单文件 \`BikeNYC-Portable-win-x64.exe\` 后直接双击即可运行（无需解压或合并）。
+
+          - **SHA-256**: \`3700771c21a24ff8edd43e3df46ca9fc92e8222bb6902fb8fb45051ded3a7feb\`
+          - **全屏快捷键**: \`F11\` 或 \`Alt + Enter\`"
+          gh release upload v1.0.0 BikeNYC-Portable-win-x64.exe --clobber
